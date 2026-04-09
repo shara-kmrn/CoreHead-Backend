@@ -27,7 +27,21 @@ app.use('/api/auth', authRoutes);
 app.use('/api/templates', templateRoutes);
 app.use('/api/preview', previewRoutes);
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+const prisma = require('./models/prismaClient');
+
+// Start the server and connect DB
+const startServer = async () => {
+  try {
+    await prisma.$connect();
+    console.log('Database connected successfully!');
+    
+    app.listen(PORT, () => {
+      console.log(`Server is running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error('Failed to connect to the database:', error);
+    process.exit(1);
+  }
+};
+
+startServer();
